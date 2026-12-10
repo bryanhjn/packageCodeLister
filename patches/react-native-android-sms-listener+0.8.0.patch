@@ -1,0 +1,163 @@
+diff --git a/node_modules/react-native-android-sms-listener/android/build.gradle b/node_modules/react-native-android-sms-listener/android/build.gradle
+index 0b3fd8c..414ff0f 100644
+--- a/node_modules/react-native-android-sms-listener/android/build.gradle
++++ b/node_modules/react-native-android-sms-listener/android/build.gradle
+@@ -5,15 +5,14 @@ def safeExtGet(prop, fallback) {
+ apply plugin: 'com.android.library'
+ 
+ android {
+-    compileSdkVersion safeExtGet('compileSdkVersion', 26)
+-    buildToolsVersion safeExtGet('buildToolsVersion', '26.0.3')
++    compileSdk safeExtGet('compileSdkVersion', 36)
+ 
+     defaultConfig {
+-        minSdkVersion safeExtGet('minSdkVersion', 16)
+-        targetSdkVersion safeExtGet('targetSdkVersion', 26)
++        minSdkVersion safeExtGet('minSdkVersion', 24)
++        targetSdkVersion safeExtGet('targetSdkVersion', 36)
+     }
+ }
+ 
+ dependencies {
+-    implementation 'com.facebook.react:react-native:+'
++    compileOnly "com.facebook.react:react-native:+"
+ }
+diff --git a/node_modules/react-native-android-sms-listener/android/build/generated/source/buildConfig/debug/com/centaurwarchief/smslistener/BuildConfig.java b/node_modules/react-native-android-sms-listener/android/build/generated/source/buildConfig/debug/com/centaurwarchief/smslistener/BuildConfig.java
+new file mode 100644
+index 0000000..8e514e4
+--- /dev/null
++++ b/node_modules/react-native-android-sms-listener/android/build/generated/source/buildConfig/debug/com/centaurwarchief/smslistener/BuildConfig.java
+@@ -0,0 +1,10 @@
++/**
++ * Automatically generated file. DO NOT MODIFY
++ */
++package com.centaurwarchief.smslistener;
++
++public final class BuildConfig {
++  public static final boolean DEBUG = Boolean.parseBoolean("true");
++  public static final String LIBRARY_PACKAGE_NAME = "com.centaurwarchief.smslistener";
++  public static final String BUILD_TYPE = "debug";
++}
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json b/node_modules/react-native-android-sms-listener/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
+new file mode 100644
+index 0000000..9e26dfe
+--- /dev/null
++++ b/node_modules/react-native-android-sms-listener/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
+@@ -0,0 +1 @@
++{}
+\ No newline at end of file
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar b/node_modules/react-native-android-sms-listener/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar
+new file mode 100644
+index 0000000..ecd43be
+Binary files /dev/null and b/node_modules/react-native-android-sms-listener/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar differ
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt b/node_modules/react-native-android-sms-listener/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/react-native-android-sms-listener/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+new file mode 100644
+index 0000000..028a3a0
+--- /dev/null
++++ b/node_modules/react-native-android-sms-listener/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+@@ -0,0 +1 @@
++#Sat Aug 22 00:03:50 CST 2026
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml b/node_modules/react-native-android-sms-listener/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+new file mode 100644
+index 0000000..a10a879
+--- /dev/null
++++ b/node_modules/react-native-android-sms-listener/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="D:\softwares\CodeBuddy_prj\packageCodeLister\node_modules\react-native-android-sms-listener\android\src\main\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="D:\softwares\CodeBuddy_prj\packageCodeLister\node_modules\react-native-android-sms-listener\android\src\main\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="D:\softwares\CodeBuddy_prj\packageCodeLister\node_modules\react-native-android-sms-listener\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="D:\softwares\CodeBuddy_prj\packageCodeLister\node_modules\react-native-android-sms-listener\android\src\debug\res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="D:\softwares\CodeBuddy_prj\packageCodeLister\node_modules\react-native-android-sms-listener\android\build\generated\res\resValues\debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="D:\softwares\CodeBuddy_prj\packageCodeLister\node_modules\react-native-android-sms-listener\android\build\generated\res\resValues\debug"/></dataSet><mergedItems/></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/BuildConfig.class b/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/BuildConfig.class
+new file mode 100644
+index 0000000..f789495
+Binary files /dev/null and b/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/BuildConfig.class differ
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/SmsListenerModule.class b/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/SmsListenerModule.class
+new file mode 100644
+index 0000000..04fba45
+Binary files /dev/null and b/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/SmsListenerModule.class differ
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/SmsListenerPackage.class b/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/SmsListenerPackage.class
+new file mode 100644
+index 0000000..a081831
+Binary files /dev/null and b/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/SmsListenerPackage.class differ
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/SmsReceiver.class b/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/SmsReceiver.class
+new file mode 100644
+index 0000000..0bca7fd
+Binary files /dev/null and b/node_modules/react-native-android-sms-listener/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/centaurwarchief/smslistener/SmsReceiver.class differ
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt b/node_modules/react-native-android-sms-listener/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
+new file mode 100644
+index 0000000..78ac5b8
+--- /dev/null
++++ b/node_modules/react-native-android-sms-listener/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
+@@ -0,0 +1,2 @@
++R_DEF: Internal format may change without notice
++local
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt b/node_modules/react-native-android-sms-listener/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
+new file mode 100644
+index 0000000..08f4ebe
+--- /dev/null
++++ b/node_modules/react-native-android-sms-listener/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
+@@ -0,0 +1 @@
++0 Warning/Error
+\ No newline at end of file
+diff --git a/node_modules/react-native-android-sms-listener/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt b/node_modules/react-native-android-sms-listener/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
+new file mode 100644
+index 0000000..dd03cdb
+--- /dev/null
++++ b/node_modules/react-native-android-sms-listener/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
+@@ -0,0 +1 @@
++com.centaurwarchief.smslistener
+diff --git a/node_modules/react-native-android-sms-listener/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/SmsListenerModule.class.uniqueId1 b/node_modules/react-native-android-sms-listener/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/SmsListenerModule.class.uniqueId1
+new file mode 100644
+index 0000000..e849f63
+Binary files /dev/null and b/node_modules/react-native-android-sms-listener/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/SmsListenerModule.class.uniqueId1 differ
+diff --git a/node_modules/react-native-android-sms-listener/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/SmsListenerPackage.class.uniqueId0 b/node_modules/react-native-android-sms-listener/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/SmsListenerPackage.class.uniqueId0
+new file mode 100644
+index 0000000..a081831
+Binary files /dev/null and b/node_modules/react-native-android-sms-listener/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/SmsListenerPackage.class.uniqueId0 differ
+diff --git a/node_modules/react-native-android-sms-listener/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/react-native-android-sms-listener/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
+new file mode 100644
+index 0000000..3f4dc90
+Binary files /dev/null and b/node_modules/react-native-android-sms-listener/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
+diff --git a/node_modules/react-native-android-sms-listener/android/src/main/java/com/centaurwarchief/smslistener/SmsListenerModule.java b/node_modules/react-native-android-sms-listener/android/src/main/java/com/centaurwarchief/smslistener/SmsListenerModule.java
+index 621f1b0..b9f763f 100644
+--- a/node_modules/react-native-android-sms-listener/android/src/main/java/com/centaurwarchief/smslistener/SmsListenerModule.java
++++ b/node_modules/react-native-android-sms-listener/android/src/main/java/com/centaurwarchief/smslistener/SmsListenerModule.java
+@@ -2,6 +2,7 @@ package com.centaurwarchief.smslistener;
+ 
+ import android.app.Activity;
+ import android.content.BroadcastReceiver;
++import android.content.Context;
+ import android.content.IntentFilter;
+ import android.os.Build;
+ import android.provider.Telephony;
+@@ -23,21 +24,15 @@ public class SmsListenerModule extends ReactContextBaseJavaModule implements Lif
+     }
+ 
+     private void registerReceiverIfNecessary(BroadcastReceiver receiver) {
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT && getCurrentActivity() != null) {
+-            getCurrentActivity().registerReceiver(
+-                receiver,
+-                new IntentFilter(Telephony.Sms.Intents.SMS_RECEIVED_ACTION)
+-            );
+-            isReceiverRegistered = true;
+-            return;
+-        }
+-
+         if (getCurrentActivity() != null) {
+-            getCurrentActivity().registerReceiver(
+-                    receiver,
+-                    new IntentFilter("android.provider.Telephony.SMS_RECEIVED")
+-            );
++            IntentFilter filter = new IntentFilter(Telephony.Sms.Intents.SMS_RECEIVED_ACTION);
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
++                getCurrentActivity().registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
++            } else {
++                getCurrentActivity().registerReceiver(receiver, filter);
++            }
+             isReceiverRegistered = true;
++            return;
+         }
+     }
+ 

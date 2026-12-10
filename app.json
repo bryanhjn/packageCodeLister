@@ -1,17 +1,23 @@
 {
   "expo": {
-    "name": "pcl-temp",
-    "slug": "pcl-temp",
-    "version": "1.0.0",
+    "name": "取件码助手",
+    "slug": "package-code-lister",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F7FB",
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "package": "com.pickcode.app",
+      "permissions": [
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS"
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F1D396",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -20,6 +26,17 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F1D396",
+          "image": "./assets/splash.png",
+          "imageWidth": 288
+        }
+      ]
+    ]
   }
 }

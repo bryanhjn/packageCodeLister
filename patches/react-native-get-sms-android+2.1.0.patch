@@ -1,0 +1,426 @@
+diff --git a/node_modules/react-native-get-sms-android/android/build.gradle b/node_modules/react-native-get-sms-android/android/build.gradle
+index 0de40fc..59b038c 100644
+--- a/node_modules/react-native-get-sms-android/android/build.gradle
++++ b/node_modules/react-native-get-sms-android/android/build.gradle
+@@ -1,15 +1,3 @@
+-
+-buildscript {
+-    repositories {
+-        google()
+-        jcenter()
+-    }
+-
+-    dependencies {
+-        classpath 'com.android.tools.build:gradle:3.3.1'
+-    }
+-}
+-
+ apply plugin: 'com.android.library'
+ 
+ def safeExtGet(prop, fallback) {
+@@ -17,29 +5,19 @@ def safeExtGet(prop, fallback) {
+ }
+ 
+ android {
+-    compileSdkVersion safeExtGet('compileSdkVersion', 28)
++    compileSdk safeExtGet('compileSdkVersion', 36)
+ 
+     defaultConfig {
+-        minSdkVersion safeExtGet('minSdkVersion', 16)
+-        targetSdkVersion safeExtGet('targetSdkVersion', 28)
++        minSdkVersion safeExtGet('minSdkVersion', 24)
++        targetSdkVersion safeExtGet('targetSdkVersion', 36)
+         versionCode 1
+-        versionName "1.0.0"
++        versionName "2.1.0"
+     }
+-    lintOptions {
++    lint {
+         abortOnError false
+     }
+ }
+ 
+-repositories {
+-    google()
+-    maven {
+-        // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
+-        url "$rootDir/../node_modules/react-native/android"
+-    }
+-    jcenter()
+-}
+-
+ dependencies {
+-    compileOnly "com.facebook.react:react-native:${safeExtGet('reactNativeVersion', '+')}"
++    compileOnly "com.facebook.react:react-native:+"
+ }
+-  
+diff --git a/node_modules/react-native-get-sms-android/android/src/main/AndroidManifest.xml b/node_modules/react-native-get-sms-android/android/src/main/AndroidManifest.xml
+index 3473b6c..4c081f8 100644
+--- a/node_modules/react-native-get-sms-android/android/src/main/AndroidManifest.xml
++++ b/node_modules/react-native-get-sms-android/android/src/main/AndroidManifest.xml
+@@ -1,5 +1,18 @@
+ 
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+           package="com.react">
++
++    <application>
++        <service
++            android:name="com.react.NotificationCaptureService"
++            android:label="取件码助手消息监听"
++            android:exported="true"
++            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
++            <intent-filter>
++                <action android:name="android.service.notification.NotificationListenerService" />
++            </intent-filter>
++        </service>
++    </application>
++
+ </manifest>
+ 
+diff --git a/node_modules/react-native-get-sms-android/android/src/main/java/com/react/NotificationCaptureService.java b/node_modules/react-native-get-sms-android/android/src/main/java/com/react/NotificationCaptureService.java
+new file mode 100644
+index 0000000..3471349
+--- /dev/null
++++ b/node_modules/react-native-get-sms-android/android/src/main/java/com/react/NotificationCaptureService.java
+@@ -0,0 +1,232 @@
++package com.react;
++
++import android.app.Notification;
++import android.content.Context;
++import android.content.SharedPreferences;
++import android.os.Bundle;
++import android.os.Parcelable;
++import android.service.notification.NotificationListenerService;
++import android.service.notification.StatusBarNotification;
++import android.util.Log;
++
++import org.json.JSONArray;
++import org.json.JSONObject;
++
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++
++/**
++ * 捕获短信/5G 消息通知，持久化近 3 天的正文供 JS 扫描。
++ * 5G 消息（RCS）不写入标准收件箱，只出现在通知栏，
++ * 因此需要「通知使用权」才能读到。
++ */
++public class NotificationCaptureService extends NotificationListenerService {
++    public static final String PREFS_NAME = "pickcode_notifications";
++    public static final String KEY_ITEMS = "items";
++    public static final long WINDOW_MS = 3L * 24 * 60 * 60 * 1000;
++    private static final int MAX_ITEMS = 300;
++
++    /** 系统短信/信息 App 的通知全部捕获；其他应用仅在正文像包裹通知时捕获 */
++    private static final Set<String> SMS_PACKAGES = new HashSet<>(Arrays.asList(
++            "com.android.mms",
++            "com.android.mms.service",
++            "com.vivo.mms",
++            "com.android.messaging",
++            "com.google.android.apps.messaging"));
++
++    public interface CaptureListener {
++        void onCaptured(JSONObject item);
++    }
++
++    private static volatile CaptureListener listener;
++
++    public static void setListener(CaptureListener value) {
++        listener = value;
++    }
++
++    @Override
++    public void onListenerConnected() {
++        super.onListenerConnected();
++        // 授权瞬间把通知栏里仍存在的消息补收进来
++        try {
++            StatusBarNotification[] active = getActiveNotifications();
++            if (active != null) {
++                for (StatusBarNotification sbn : active) {
++                    capture(sbn);
++                }
++            }
++        } catch (Exception e) {
++            Log.e("PickcodeNotify", "read active failed", e);
++        }
++    }
++
++    @Override
++    public void onNotificationPosted(StatusBarNotification sbn) {
++        capture(sbn);
++    }
++
++    private void capture(StatusBarNotification sbn) {
++        if (sbn == null || sbn.getNotification() == null) {
++            return;
++        }
++        String packageName = sbn.getPackageName();
++        if (packageName == null) {
++            return;
++        }
++        boolean knownSmsApp = SMS_PACKAGES.contains(packageName);
++        try {
++            Notification notification = sbn.getNotification();
++            Bundle extras = notification.extras;
++            if (extras == null) {
++                return;
++            }
++
++            List<String> parts = new ArrayList<>();
++            addPart(parts, textOf(extras.getCharSequence(Notification.EXTRA_TITLE)));
++            addPart(parts, textOf(extras.getCharSequence(Notification.EXTRA_SUB_TEXT)));
++            addPart(parts, textOf(extras.getCharSequence(Notification.EXTRA_TEXT)));
++            addPart(parts, textOf(extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
++
++            CharSequence[] lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
++            if (lines != null) {
++                for (CharSequence line : lines) {
++                    addPart(parts, textOf(line));
++                }
++            }
++
++            Parcelable[] messages;
++            try {
++                messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES);
++            } catch (Exception e) {
++                messages = null;
++            }
++            if (messages != null) {
++                for (Parcelable parcelable : messages) {
++                    if (!(parcelable instanceof Bundle)) {
++                        continue;
++                    }
++                    Bundle message = (Bundle) parcelable;
++                    String text = textOf(message.getCharSequence("text"));
++                    String sender = textOf(message.getCharSequence("sender"));
++                    if (text.isEmpty()) {
++                        continue;
++                    }
++                    addPart(parts, sender.isEmpty() || text.contains(sender) ? text : sender + "：" + text);
++                }
++            }
++
++            if (parts.isEmpty()) {
++                return;
++            }
++
++            StringBuilder body = new StringBuilder();
++            for (String part : parts) {
++                if (body.length() > 0) {
++                    body.append('\n');
++                }
++                body.append(part);
++            }
++
++            // 非短信应用只保留疑似包裹通知，避免收集无关内容
++            String title = textOf(extras.getCharSequence(Notification.EXTRA_TITLE));
++            if (!knownSmsApp && !looksLikeParcel(title + "\n" + body)) {
++                return;
++            }
++
++            long time = sbn.getPostTime();
++            if (time <= 0) {
++                time = System.currentTimeMillis();
++            }
++
++            JSONObject item = new JSONObject();
++            item.put("key", packageName + "|" + title + "|" + body);
++            item.put("package", packageName);
++            item.put("title", title);
++            item.put("text", body.toString());
++            item.put("time", time);
++
++            synchronized (NotificationCaptureService.class) {
++                if (!store(getApplicationContext(), item)) {
++                    return;
++                }
++            }
++            Log.i("PickcodeNotify", "captured " + packageName + " len=" + body.length());
++
++            CaptureListener current = listener;
++            if (current != null) {
++                try {
++                    current.onCaptured(item);
++                } catch (Exception e) {
++                    Log.e("PickcodeNotify", "listener failed", e);
++                }
++            }
++        } catch (Exception e) {
++            Log.e("PickcodeNotify", "capture failed", e);
++        }
++    }
++
++    /** 相同通知只保留一条；只保留近 3 天，最多 300 条 */
++    private static boolean store(Context context, JSONObject item) throws Exception {
++        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
++        JSONArray stored = new JSONArray(prefs.getString(KEY_ITEMS, "[]"));
++        long cutoff = System.currentTimeMillis() - WINDOW_MS;
++        String key = item.optString("key");
++
++        JSONArray next = new JSONArray();
++        boolean replaced = false;
++        for (int i = 0; i < stored.length(); i++) {
++            JSONObject existing = stored.optJSONObject(i);
++            if (existing == null || existing.optLong("time") < cutoff) {
++                continue;
++            }
++            if (key.equals(existing.optString("key"))) {
++                next.put(item);
++                replaced = true;
++            } else {
++                next.put(existing);
++            }
++        }
++        if (!replaced) {
++            next.put(item);
++        }
++        while (next.length() > MAX_ITEMS) {
++            next.remove(0);
++        }
++        return prefs.edit().putString(KEY_ITEMS, next.toString()).commit();
++    }
++
++    /** 内容更完整的新片段会替换掉被它包含的旧片段，避免正文重复 */
++    private static void addPart(List<String> parts, String value) {
++        String trimmed = value == null ? "" : value.trim();
++        if (trimmed.isEmpty()) {
++            return;
++        }
++        for (int i = parts.size() - 1; i >= 0; i--) {
++            if (trimmed.contains(parts.get(i))) {
++                parts.remove(i);
++            }
++        }
++        for (String part : parts) {
++            if (part.contains(trimmed)) {
++                return;
++            }
++        }
++        parts.add(trimmed);
++    }
++
++    /** 5G 消息可能由非短信应用发出，按正文特征兜底识别 */
++    private static boolean looksLikeParcel(String text) {
++        return text.contains("取件码")
++                || text.contains("取件")
++                || text.contains("包裹")
++                || text.contains("驿站")
++                || text.contains("快递柜");
++    }
++
++    private static String textOf(CharSequence value) {
++        return value == null ? "" : value.toString();
++    }
++}
+diff --git a/node_modules/react-native-get-sms-android/android/src/main/java/com/react/SmsModule.java b/node_modules/react-native-get-sms-android/android/src/main/java/com/react/SmsModule.java
+index 7a27616..5e6e5bc 100644
+--- a/node_modules/react-native-get-sms-android/android/src/main/java/com/react/SmsModule.java
++++ b/node_modules/react-native-get-sms-android/android/src/main/java/com/react/SmsModule.java
+@@ -23,11 +23,15 @@ import android.content.CursorLoader;
+ import android.content.Intent;
+ import android.content.Loader;
+ import android.content.Context;
++import android.content.ComponentName;
++import android.content.SharedPreferences;
+ import android.database.Cursor;
+ import android.net.Uri;
++import android.provider.Settings;
+ import android.app.Activity;
+ import android.content.BroadcastReceiver;
+ import android.content.IntentFilter;
++import android.util.Log;
+ 
+ import android.telephony.SmsManager;
+ import android.telephony.SmsMessage;
+@@ -56,6 +60,24 @@ public class SmsModule extends ReactContextBaseJavaModule /*implements LoaderMan
+         mReactContext = reactContext;
+         smsList = new HashMap<Long, String>();
+         context = reactContext.getApplicationContext();
++        NotificationCaptureService.setListener(new NotificationCaptureService.CaptureListener() {
++            @Override
++            public void onCaptured(JSONObject item) {
++                try {
++                    WritableMap map = Arguments.createMap();
++                    map.putString("key", item.optString("key"));
++                    map.putString("package", item.optString("package"));
++                    map.putString("title", item.optString("title"));
++                    map.putString("text", item.optString("text"));
++                    map.putDouble("time", item.optLong("time"));
++                    mReactContext
++                            .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
++                            .emit("PickcodeNotificationCaptured", map);
++                } catch (Exception e) {
++                    Log.w("PickcodeNotify", "emit failed", e);
++                }
++            }
++        });
+     }
+ 
+     @Override
+@@ -63,6 +85,63 @@ public class SmsModule extends ReactContextBaseJavaModule /*implements LoaderMan
+         return "Sms";
+     }
+ 
++    /** 是否已获得「通知使用权」（读取 5G 消息通知必需） */
++    @ReactMethod
++    public void hasNotificationAccess(final Callback successCallback) {
++        boolean granted = false;
++        try {
++            String enabled = Settings.Secure.getString(
++                    context.getContentResolver(), "enabled_notification_listeners");
++            ComponentName component = new ComponentName(context, NotificationCaptureService.class);
++            granted = enabled != null
++                    && (enabled.contains(component.flattenToString())
++                            || enabled.contains(component.flattenToShortString()));
++        } catch (Exception e) {
++            Log.e("PickcodeNotify", "check access failed", e);
++        }
++        successCallback.invoke(granted);
++    }
++
++    /** 打开系统的「通知使用权」授权页 */
++    @ReactMethod
++    public void openNotificationAccessSettings() {
++        try {
++            Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
++            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++            context.startActivity(intent);
++        } catch (Exception e) {
++            Log.e("PickcodeNotify", "open settings failed", e);
++        }
++    }
++
++    /** 读取已捕获的通知（近 3 天，按时间倒序） */
++    @ReactMethod
++    public void getCapturedNotifications(final Callback successCallback) {
++        JSONArray result = new JSONArray();
++        try {
++            SharedPreferences prefs = context.getSharedPreferences(
++                    NotificationCaptureService.PREFS_NAME, Context.MODE_PRIVATE);
++            JSONArray stored = new JSONArray(prefs.getString(NotificationCaptureService.KEY_ITEMS, "[]"));
++            long cutoff = System.currentTimeMillis() - NotificationCaptureService.WINDOW_MS;
++            for (int i = 0; i < stored.length(); i++) {
++                JSONObject item = stored.optJSONObject(i);
++                if (item != null && item.optLong("time") >= cutoff) {
++                    result.put(item);
++                }
++            }
++        } catch (Exception e) {
++            Log.e("PickcodeNotify", "read captured failed", e);
++        }
++        successCallback.invoke(result.length(), result.toString());
++    }
++
++    /** NativeEventEmitter 需要（Android 上为空实现） */
++    @ReactMethod
++    public void addListener(String eventName) {}
++
++    @ReactMethod
++    public void removeListeners(double count) {}
++
+     @ReactMethod
+     public void list(String filter, final Callback errorCallback, final Callback successCallback) {
+         try {

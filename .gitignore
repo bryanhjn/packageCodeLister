@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+# local editors and agents
+.idea/
+.claude/
+.codebuddy/
+.trae/
+$null
